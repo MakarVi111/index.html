@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Стоп мошенник! - Живые диалоги</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --text: #1a1a2e;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #3498db;
+            --border: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .phone {
+            width: 100%;
+            max-width: 430px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 15px 10px;
+            box-shadow: 0 0 0 3px #333, 0 0 0 7px #111, 0 30px 80px rgba(0,0,0,0.7);
+            position: relative;
+        }
+
+        .phone::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+
+        .screen {
+            background: var(--bg);
+            border-radius: 28px;
+            min-height: 750px;
+            max-height: 850px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: #fff;
+            padding: 16px 20px 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 28px 28px 0 0;
+            border-bottom: 1px solid var(--border);
+            letter-spacing: 0.5px;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #e8ecf1;
+            min-height: 300px;
+        }
+
+        .msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: slideUp 0.3s ease;
+        }
+
+        .msg-caller {
+            background: #fff;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            color: #333;
+        }
+
+        .msg-player {
+            background: #0084ff;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,132,255,0.3);
+        }
+
+        .msg-result {
+            align-self: center;
+            text-align: center;
+            max-width: 92%;
+            border-radius: 14px;
+            padding: 16px 20px;
+            font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            animation: slideUp 0.4s ease;
+        }
+
+        .msg-result.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .msg-result.fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .msg-result.neutral { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .msg-result.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .msg-result.hint-msg { background: #fff8e1; color: #856404; border: 2px dashed #f39c12; }
+
+        .msg-result.decision {
+            background: #fff;
+            color: #1a1a2e;
+            border: 2px solid #0084ff;
+            padding: 20px 24px;
+        }
+
+        .reveal-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .reveal-badge.scammer { background: #ffe0e0; color: #c0392b; }
+        .reveal-badge.real { background: #d5f5e3; color: #1e8449; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .typing {
+            align-self: flex-start;
+            background: #fff;
+            padding: 14px 18px;
+            border-radius: 18px;
+            display: flex;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #b0b0b0;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .panel {
+            background: #fff;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 5px 0;
+            transition: all 0.15s;
+            text-align: left;
+            color: var(--text);
+            font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active { transform: scale(0.97); background: #f5f5f5; }
+        button.btn-primary { background: #0084ff; color: #fff; border-color: #0073e6; font-weight: 600; }
+        button.btn-success { background: #27ae60; color: #fff; border-color: #219a52; font-weight: 600; }
+        button.btn-danger { background: #e74c3c; color: #fff; border-color: #c0392b; font-weight: 600; }
+        button.btn-hint { background: #fff8e1; color: #856404; border: 2px dashed #f39c12; font-style: italic; }
+        button.btn-small { display: inline-flex; width: auto; padding: 10px 16px; font-size: 14px; }
+
+        button.btn-decision-scam {
+            background: #fff; color: #e74c3c; border: 3px solid #e74c3c;
+            font-weight: 700; justify-content: center; font-size: 16px;
+        }
+        button.btn-decision-real {
+            background: #fff; color: #27ae60; border: 3px solid #27ae60;
+            font-weight: 700; justify-content: center; font-size: 16px;
+        }
+
+        .trust-bar-container {
+            background: #fff;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+        .trust-bar-outer {
+            flex: 1; height: 8px; background: #e0e0e0; border-radius: 8px; overflow: hidden;
+        }
+        .trust-bar-inner {
+            height: 100%; border-radius: 8px; transition: width 0.5s ease;
+            background: #27ae60;
+        }
+        .trust-bar-inner.warn { background: #f39c12; }
+        .trust-bar-inner.danger { background: #e74c3c; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 999; padding: 20px; animation: fadeIn 0.2s;
+        }
+        .modal-content {
+            background: #fff; border-radius: 24px; padding: 30px;
+            max-width: 400px; width: 100%; max-height: 80vh;
+            overflow-y: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .call-screen {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 40px 30px; text-align: center;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e8ecf1 100%);
+        }
+
+        .avatar-circle {
+            width: 90px; height: 90px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 44px; margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+        .stat-card {
+            background: #fff; padding: 16px 12px; border-radius: 14px;
+            text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .stat-card .num { font-size: 26px; font-weight: 800; color: var(--text); }
+        .stat-card .lbl { font-size: 11px; color: #999; margin-top: 3px; }
+
+        .inline-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .inline-buttons button { flex: 1; min-width: 80px; justify-content: center; }
+
+        .step-dots { display: flex; gap: 8px; justify-content: center; margin: 15px 0; }
+        .step-dot { width: 12px; height: 12px; border-radius: 50%; background: #ddd; transition: all 0.3s; }
+        .step-dot.active { background: #0084ff; transform: scale(1.3); }
+        .step-dot.done { background: #27ae60; }
+
+        .rules-box {
+            background: #fff; margin: 8px 12px; padding: 16px;
+            border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .rules-box h3 { font-size: 17px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .rules-box ul { list-style: none; padding: 0; }
+        .rules-box li { padding: 7px 0; font-size: 14px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: flex-start; gap: 8px; }
+        .rules-box li:last-child { border-bottom: none; }
+
+        .menu-container { padding: 25px 20px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="phone">
+    <div class="screen">
+        <div class="header"><span>9:41</span><span>📶 📡 🔋 85%</span></div>
+        <div class="content" id="app"></div>
+    </div>
+</div>
+<div id="modalRoot"></div>
+
+<script>
+    // ==================== ГЛОБАЛЬНОЕ СОСТОЯНИЕ ====================
+    const G = {
+        active: false, scenario: null, scenarioIndex: -1,
+        trust: 70, turns: 0, maxTurns: 10,
+        currentNode: null, currentHint: null, hintUsed: false,
+        playerDecision: null, decisionMade: false,
+        proofAttempts: 0, maxProof: 3,
+        stats: {
+            totalCalls: 0, scamsDetected: 0, scamsMissed: 0,
+            realHandled: 0, falseAccusations: 0, callsRejected: 0,
+            hintsUsed: 0, totalTurns: 0
+        },
+        achievements: [], tutorialDone: false, currentFilter: 'all'
+    };
+
+    function $app() { return document.getElementById('app'); }
+    function $modal() { return document.getElementById('modalRoot'); }
+    function clr() { const a = $app(); if (a) a.innerHTML = ''; }
+    function scroll() {
+        const c = document.querySelector('.chat-container');
+        if (c) setTimeout(() => { c.scrollTop = c.scrollHeight; }, 100);
+    }
+    function modal(html) {
+        const m = $modal();
+        if (!m) return;
+        m.innerHTML = '<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-content">' + html + '</div></div>';
+    }
+    function save() {
+        try { localStorage.setItem('af_v8', JSON.stringify({ stats: G.stats, achievements: G.achievements, tutorialDone: G.tutorialDone })); } catch(e) {}
+    }
+    function load() {
+        try {
+            const d = JSON.parse(localStorage.getItem('af_v8'));
+            if (d) { if (d.stats) Object.assign(G.stats, d.stats); if (d.achievements) G.achievements = d.achievements; if (d.tutorialDone !== undefined) G.tutorialDone = d.tutorialDone; }
+        } catch(e) {}
+    }
+
+    // ==================== СЦЕНАРИИ С ЖИВЫМИ ДИАЛОГАМИ ====================
+    const SCENARIOS = [
+        // ===== МОШЕННИКИ =====
+        {
+            id: 1, type: 'scammer', difficulty: 'easy',
+            phone: '+7 (495) 123-45-67', avatar: '🏦',
+            desc: 'Подозрительный перевод в Турцию',
+            initialTrust: 75,
+            proofMessages: [
+                'Послушайте, я правда из банка! У меня на экране висит уведомление системы безопасности — операция на 45 000 рублей, Турция, Istanbul Bank. Ну почему вы мне не верите?',
+                'Хорошо, давайте так — я вам сейчас пришлю СМС с короткого номера банка. Видите? Это же официальный номер! Теперь вы мне верите?',
+                'Ну послушайте, ну какие у меня могут быть плохие намерения? Я просто хочу спасти ваши деньги! Если мы не заблокируем перевод сейчас — через минуту будет поздно!'
+            ],
+            nodes: {
+                start: { text: 'Алло, здравствуйте! Это служба безопасности вашего банка. Меня зовут Алексей Петров. С вашей карты прямо сейчас пытаются перевести 45 000 рублей в Турцию. Система пометила операцию как подозрительную. Вы подтверждаете перевод?', hint: 'Банк не спрашивает подтверждения — он сразу блокирует подозрительную операцию.', responses: [
+                    { text: 'Я ничего не переводил! Отменяйте скорее, пожалуйста!', t: -10, next: 'proof1' },
+                    { text: 'Назовите номер моей карты, чтобы я убедился что вы из банка.', t: 8, next: 'dodge' },
+                    { text: 'Я перезвоню вам по номеру 900.', t: 15, next: 'pressure1' }
+                ]},
+                proof1: { text: 'Конечно-конечно, я всё понимаю! Мы обязательно отменим. Для верификации скажите — ваша карта VISA или MasterCard? Это стандартная процедура безопасности, вы же понимаете.', hint: 'Тип карты ему не нужен для блокировки. Он просто усыпляет бдительность.', responses: [
+                    { text: 'VISA. Но зачем это нужно для блокировки перевода?', t: -5, next: 'proof2' },
+                    { text: 'Я не буду отвечать на такие вопросы. Это подозрительно.', t: 15, next: 'end_success' }
+                ]},
+                proof2: { text: 'Отлично, VISA. Теперь для полной верификации назовите, пожалуйста, три цифры с оборота карты — CVV-код. Без этого, к сожалению, система не даёт заблокировать перевод. Такие правила безопасности.', hint: 'CVV-код — это ключ к вашим деньгам. Настоящий банк НИКОГДА его не запрашивает.', responses: [
+                    { text: 'Хорошо, CVV: 123. Блокируйте скорее!', t: -30, next: 'end_fail' },
+                    { text: 'CVV никогда и никому не сообщаю. Это точно мошенничество!', t: 20, next: 'end_success' }
+                ]},
+                dodge: { text: 'Последние цифры карты — 4832. Полный номер я, конечно, не могу назвать — это конфиденциальная информация. Но система показывает, что карта активна и по ней проходит операция.', responses: [
+                    { text: 'А у меня карта на другие цифры заканчивается. Вы мошенник.', t: 20, next: 'end_success' },
+                    { text: 'Да, 4832 — верно. Что дальше делать?', t: -15, next: 'proof2' }
+                ]},
+                pressure1: { text: 'Не кладите трубку, умоляю! Деньги уходят прямо сейчас! Каждая секунда на счету! Я же помочь вам пытаюсь, а вы меня в чём-то подозреваете... Обидно даже.', responses: [
+                    { text: 'Лучше потеряю деньги, чем сообщу личные данные незнакомому человеку.', t: 15, next: 'end_success' },
+                    { text: 'Ну ладно, ладно, убедили. Что именно нужно сделать?', t: -15, next: 'proof2' }
+                ]}
+            }
+        },
+        {
+            id: 2, type: 'scammer', difficulty: 'medium',
+            phone: '+7 (999) 111-22-33', avatar: '😰',
+            desc: 'Плачущий "внук" в беде',
+            initialTrust: 65,
+            proofMessages: [
+                'Бабушка, ну это правда я! У меня тут всё так плохо... Я в отделении полиции, меня следователь запугивает, говорит — давай деньги или срок... Ну поверь мне, пожалуйста!',
+                'Я тебе сейчас фото пришлю из отделения! Видишь — это я, в наручниках почти... Следователь дал телефон на минуту позвонить. Не бросай меня, бабуль!',
+                'Ну как мне тебе доказать?! У меня голос дрожит от страха, я весь в крови, голова разбита... Ты что, родного внука не узнаёшь?'
+            ],
+            nodes: {
+                start: { text: 'Бабушка... (всхлипывает) Это я, твой внук... Я попал в страшную аварию на перекрёстке, сбил человека... Меня забрали в полицию, следователь говорит — если заплатить 200 000, то дело закроют и отпустят...', hint: 'Мошенники специально говорят плачущим голосом, чтобы давить на эмоции и заглушить голос разума.', responses: [
+                    { text: 'Боже мой, Андрюша! Куда ехать, что делать?!', t: -15, next: 'more_panic' },
+                    { text: 'Назови-ка моё полное имя и дату рождения.', t: 12, next: 'cant_name' },
+                    { text: 'Я сейчас позвоню твоей маме и всё выясню.', t: 18, next: 'stop_mom' }
+                ]},
+                more_panic: { text: 'Нет-нет, не приезжай! Следователь говорит — если кто-то приедет, станет только хуже, дело передадут в суд! Переведи деньги на карту следователя: 4276 1234 5678 9012. Пожалуйста, бабуль, спаси меня!', responses: [
+                    { text: 'Перевожу 50 тысяч, всё что есть.', t: -25, next: 'end_fail' },
+                    { text: 'Я сейчас звоню по номеру 02 и проверяю эту историю.', t: 20, next: 'end_success' }
+                ]},
+                cant_name: { text: 'Бабушка, ну ты чего... У меня сотрясение, голова разбита, я ничего не соображаю... Неужели ты меня не узнаёшь по голосу? Это же я, твой родной внук!', responses: [
+                    { text: 'Ты точно не мой внук. У него голос совсем другой. Прощай.', t: 20, next: 'end_success' },
+                    { text: 'Ладно, верю... Куда переводить деньги?', t: -15, next: 'more_panic' }
+                ]},
+                stop_mom: { text: 'Нет! Ни в коем случае не звони маме! У неё же давление, она расстроится! Я сам хотел решить проблему, как взрослый мужчина. Не впутывай её в это!', responses: [
+                    { text: 'Запрет звонить родным — это стопроцентный признак мошенника. Кладу трубку.', t: 20, next: 'end_success' }
+                ]}
+            }
+        },
+        {
+            id: 3, type: 'scammer', difficulty: 'hard',
+            phone: '+7 (495) 000-00-00', avatar: '🔒',
+            desc: 'Звонок от "майора ФСБ"',
+            initialTrust: 40,
+            proofMessages: [
+                'Гражданин, вы вообще понимаете, с кем разговариваете?! Я майор Федеральной службы безопасности! У меня на столе лежит ваше дело с грифом "Совершенно секретно"!',
+                'Моё удостоверение №4582, отдел "К", можете проверить! Но если вы сейчас кому-то позвоните — я буду вынужден применить санкции за разглашение государственной тайны!',
+                'Ну хорошо, я сейчас пришлю вам фото удостоверения на WhatsApp. Только учтите — это секретный документ, и вы несёте ответственность за его хранение!'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте! Майор ФСБ Соколов, отдел по борьбе с экономическими преступлениями. На ваше имя заведено уголовное дело о государственной измене — на ваш счёт поступили средства из недружественной страны. Для прекращения дела необходимо перевести 500 000 рублей на спецсчёт.', hint: 'ФСБ никогда не звонит с такими предложениями. Это стопроцентное мошенничество.', responses: [
+                    { text: 'Куда переводить? Я всё сделаю.', t: -30, next: 'end_fail' },
+                    { text: 'Приезжайте с официальным ордером и понятыми.', t: 20, next: 'end_success' },
+                    { text: 'Назовите номер вашего удостоверения.', t: 8, next: 'secret' }
+                ]},
+                secret: { text: 'Удостоверение №4582. Но предупреждаю — дело имеет гриф "Совершенно секретно". Если вы кому-то сообщите о нашем разговоре, это будет считаться разглашением государственной тайны со всеми вытекающими последствиями.', responses: [
+                    { text: 'Я звоню на горячую линию ФСБ для проверки.', t: 15, next: 'end_success' }
+                ]}
+            }
+        },
+        {
+            id: 4, type: 'scammer', difficulty: 'medium',
+            phone: '+7 (495) 444-33-22', avatar: '🏥',
+            desc: 'Родственник в больнице',
+            initialTrust: 60,
+            proofMessages: [
+                'Это травматологическое отделение городской больницы №5. У меня перед глазами карта пациентки — ваша дочь, 35 лет, поступила с множественными переломами после ДТП на МКАД. Состояние тяжёлое.',
+                'Ну послушайте, я врач, у меня сейчас ещё пятеро пациентов в отделении. Я трачу на вас своё время, пытаясь спасти вашу дочь, а вы мне не верите! Операция стоит 150 000, счёт нужно оплатить до начала.',
+                'Я понимаю ваши сомнения, но поймите — время идёт на минуты. Чем дольше мы ждём, тем меньше шансов на успешный исход. Речь о жизни вашего ребёнка!'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте! Это травматологическое отделение городской больницы №5. Ваша дочь только что поступила к нам после серьёзной аварии на МКАД. Состояние тяжёлое, требуется срочная операция. Стоимость — 150 000 рублей.', hint: 'Настоящая больница не требует денег по телефону. Всегда перезванивайте родственнику.', responses: [
+                    { text: 'Боже мой! Перевожу прямо сейчас!', t: -25, next: 'end_fail' },
+                    { text: 'Назовите точное имя дочери и номер палаты.', t: 10, next: 'dodge' },
+                    { text: 'Я сейчас позвоню дочери на личный мобильный.', t: 18, next: 'end_success' }
+                ]},
+                dodge: { text: 'Имя... секунду... Иванова? Да, точно — Иванова Мария Сергеевна. Палата 12, реанимация. Ну что, вы переводите деньги или мы теряем вашу дочь?!', responses: [
+                    { text: 'Моя дочь не Иванова. Вы мошенник.', t: 20, next: 'end_success' },
+                    { text: 'Да, верно... перевожу.', t: -20, next: 'end_fail' }
+                ]}
+            }
+        },
+        {
+            id: 5, type: 'scammer', difficulty: 'easy',
+            phone: '+7 (800) 555-35-35', avatar: '🎁',
+            desc: 'Выигрыш в лотерею',
+            initialTrust: 50,
+            proofMessages: [
+                'Я официальный представитель компании "Евролотерея". У нас лицензия №4582 от Министерства финансов. Могу прислать скан на email!',
+                'Понимаете, это же не я придумал правила — налог должен оплатить получатель, это федеральный закон "О лотереях", статья 14, пункт 3. Я всего лишь соблюдаю законодательство.',
+                'Ну хорошо, давайте так — я сейчас лично позвоню своему руководителю и попрошу скидку на налог. 10 000 вместо 13 000, только для вас. Это исключение!'
+            ],
+            nodes: {
+                start: { text: 'Поздравляю от всей души! Ваш телефонный номер стал победителем новогодней лотереи "Счастливый билет". Вы выиграли 1 000 000 рублей и новенький автомобиль! Для получения приза нужно оплатить налог — 13 000 рублей.', hint: 'Настоящий выигрыш не требует предоплаты. Налог платится после получения.', responses: [
+                    { text: 'Ого! Ничего себе! Куда переводить?', t: -25, next: 'end_fail' },
+                    { text: 'Вычтите налог из суммы выигрыша.', t: 8, next: 'cannot' },
+                    { text: 'Я ни в каких лотереях не участвовал. Это развод.', t: 18, next: 'end_success' }
+                ]},
+                cannot: { text: 'К сожалению, по закону так нельзя. Налоговый кодекс обязывает получателя лично оплатить налог. Таковы правила, я тут ничего не могу поделать.', responses: [
+                    { text: 'Я знаю налоговое законодательство. Это неправда. До свидания.', t: 15, next: 'end_success' }
+                ]}
+            }
+        },
+        {
+            id: 6, type: 'scammer', difficulty: 'hard',
+            phone: '+7 (800) 123-99-88', avatar: '📊',
+            desc: 'Сверхприбыльные инвестиции',
+            initialTrust: 35,
+            proofMessages: [
+                'Я работаю в "СберИнвесте" уже 8 лет, у меня три сертификата CFA и диплом Финансовой академии. Я отвечаю за каждое своё слово! Вот, посмотрите нашу аналитику за прошлый месяц — все клиенты получили от 40% до 60% прибыли!',
+                'Ну хорошо, я понимаю ваш скепсис. Давайте я вам покажу скриншоты счетов наших клиентов? Вот, видите — Иванов получил 52%, Петров — 48%. Это реальные цифры!',
+                'Я вам даже больше скажу — если вы инвестируете сегодня, я лично гарантирую 65% доходности. У меня есть инсайдерская информация по нефтяным контрактам.'
+            ],
+            nodes: {
+                start: { text: 'Добрый день! Меня зовут Станислав, я старший аналитик компании "СберИнвест". Мы получили ваш запрос на открытие брокерского счёта. У меня есть уникальное предложение: гарантированная доходность 50% в месяц на нефтяных фьючерсах. Минимальный взнос — 100 000 рублей.', hint: 'Гарантированной доходности 50% в месяц не существует в природе. Это финансовая пирамида.', responses: [
+                    { text: 'Звучит заманчиво! Куда переводить деньги?', t: -30, next: 'end_fail' },
+                    { text: 'Пришлите мне официальную лицензию ЦБ на брокерскую деятельность.', t: 20, next: 'end_success' }
+                ]}
+            }
+        },
+        {
+            id: 7, type: 'scammer', difficulty: 'medium',
+            phone: '+7 (495) 777-88-99', avatar: '📋',
+            desc: 'Выплата от Пенсионного фонда',
+            initialTrust: 65,
+            proofMessages: [
+                'Я сотрудник клиентского отдела ПФР, табельный номер 1542. Наша задача — информировать граждан о положенных выплатах. Ваше дело лежит передо мной на столе.',
+                'Ну послушайте, кому это выгодно — вам просто подарить 45 000 рублей? Мне за это зарплату платят. Я тут при чём? Это государственная программа поддержки пенсионеров!'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте! Это Пенсионный фонд России, отдел по работе с населением. Вам положена единовременная выплата в размере 45 000 рублей. Для перевода мне нужны реквизиты вашей банковской карты.', hint: 'ПФР не запрашивает данные карты по телефону. Выплаты приходят автоматически.', responses: [
+                    { text: 'Записывайте: 4276 1234 5678 9012.', t: -20, next: 'end_fail' },
+                    { text: 'Я сам приду в отделение ПФР и всё оформлю.', t: 15, next: 'end_success' }
+                ]}
+            }
+        },
+        {
+            id: 8, type: 'scammer', difficulty: 'hard',
+            phone: '+7 (999) 444-55-66', avatar: '👮',
+            desc: 'Взятка за "задержанного" сына',
+            initialTrust: 55,
+            proofMessages: [
+                'Капитан Петров, 5-е отделение полиции, табельный номер 7845. Если сомневаетесь — приезжайте на Кузнецкую, 5, спросите на проходной. Но только без адвоката!',
+                'Ну послушайте, я рискую своей карьерой и погонами, предлагая вам этот вариант! Если дело уйдёт в суд — ваш сын получит 10 лет строгого режима. Это точно!'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте. Капитан Петров, уголовный розыск. Ваш сын задержан при попытке сбыта наркотических веществ. Ему грозит до 10 лет лишения свободы. Но можно решить вопрос — 300 000 рублей.', hint: 'Полиция не требует взяток по телефону. Это уголовное преступление.', responses: [
+                    { text: 'Куда привезти деньги?', t: -25, next: 'end_fail' },
+                    { text: 'Назовите номер вашего удостоверения и отделение.', t: 15, next: 'secret' },
+                    { text: 'Мой сын сидит рядом со мной. С кем я говорю?', t: 20, next: 'end_success' }
+                ]},
+                secret: { text: 'Секретная операция! Вы не должны никому сообщать о нашем разговоре! Иначе мы не сможем помочь вашему сыну, и он сядет в тюрьму!', responses: [
+                    { text: 'Я звоню по номеру 02.', t: 15, next: 'end_success' }
+                ]}
+            }
+        },
+
+        // ===== РЕАЛЬНЫЕ =====
+        {
+            id: 101, type: 'real', difficulty: 'medium',
+            phone: '+7 (800) 555-55-50', avatar: '👨‍💼',
+            desc: 'Звонок из банка',
+            initialTrust: 70,
+            proofMessages: [
+                'Послушайте, я Дмитрий Смирнов, табельный номер 4582. Можете прямо сейчас позвонить по номеру 900 и спросить оператора — был ли звонок от меня. Оператор подтвердит, что я сотрудник.',
+                'Я вижу в системе вашу карту: она выпущена в отделении на Тверской, 15, в прошлом году. Последняя операция была вчера в супермаркете "Пятёрочка" на 850 рублей. Достаточно доказательств?',
+                'Ну хорошо, давайте сделаем проще — я сейчас заблокирую карту, и вам в банковском приложении придёт уведомление. Это докажет, что я настоящий сотрудник. Согласны?'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте! Меня зовут Дмитрий Смирнов, я специалист службы безопасности Сбербанка. С вашей карты только что попытались провести платёж на 12 000 рублей в интернет-магазине "ТехноМир". Система пометила операцию как нетипичную для вас. Вы подтверждаете этот платёж?', hint: 'Сотрудник представился по имени, назвал конкретный магазин и сумму. Это признаки реального звонка.', responses: [
+                    { text: 'Нет, я ничего не покупал в ТехноМире. Блокируйте.', t: 5, next: 'blocked' },
+                    { text: 'Вы мошенник! Я сейчас в полицию заявлю!', t: -18, next: 'offended' },
+                    { text: 'Я перезвоню вам по номеру 900 для проверки.', t: 12, next: 'callback_ok' }
+                ]},
+                blocked: { text: 'Мы уже заблокировали эту операцию. Карту тоже временно заблокировали для безопасности. Вам нужно будет перевыпустить её в отделении, это бесплатно. Никакие ваши данные мне не нужны, я просто вас предупредил.', responses: [
+                    { text: 'Спасибо большое за бдительность!', t: 10, next: 'end_real' }
+                ]},
+                offended: { text: 'Я понимаю вашу осторожность — сейчас действительно много мошенников, и это правильно что вы проверяете. Давайте так: позвоните по номеру 900, и оператор подтвердит, что я настоящий сотрудник. Моя фамилия Смирнов, табельный 4582.', responses: [
+                    { text: 'Извините, я просто испугался. Проверю и перезвоню.', t: 8, next: 'end_real' }
+                ]},
+                callback_ok: { text: 'Конечно-конечно, перезванивайте! Оператор увидит эту операцию в системе. Всего доброго, буду ждать вашего звонка.', next: 'end_real' }
+            }
+        },
+        {
+            id: 102, type: 'real', difficulty: 'easy',
+            phone: '+7 (916) 123-45-67', avatar: '👦',
+            desc: 'Внук просит 3000 до вечера',
+            initialTrust: 80,
+            proofMessages: [
+                'Бабуль, ну это точно я! Помнишь, как мы с тобой в прошлые выходные пирожки пекли? Ты ещё сказала что я тесто слишком тонко раскатал!',
+                'Хорошо, давай я тебе по видеосвязи позвоню? У меня зарядки 15%, но на минуту хватит. Заодно покажу что я в торговом центре.',
+                'Можешь маме позвонить и спросить — она знает что я сегодня без кошелька ушёл, я утром его на тумбочке забыл.'
+            ],
+            nodes: {
+                start: { text: 'Бабуль, приветик! Это я, твой внук. Слушай, я тут в торговом центре "Мега", и такой косяк — кошелёк дома на тумбочке забыл. Можешь скинуть мне 3000 рублей на карту до вечера? Я дома отдам наличкой, честное слово!', hint: 'Говорит спокойно, знает конкретные детали, не давит.', responses: [
+                    { text: 'Конечно, Андрюш, сейчас скину.', t: 5, next: 'thanks' },
+                    { text: 'Назови-ка дату рождения твоей мамы.', t: 2, next: 'verify' },
+                    { text: 'Ты мошенник! Я не верю! Не дам денег!', t: -25, next: 'sad' }
+                ]},
+                thanks: { text: 'Ты лучшая бабушка на свете! Карта та же, что и обычно. Через час примерно буду дома, чайник поставь! Обожаю тебя!', next: 'end_real' },
+                verify: { text: '15 марта. Бабуль, ты чего — проверяешь меня? Ну хочешь, я тебе по видеосвязи покажусь? Я тут в фудкорте сижу, вокруг люди ходят.', responses: [
+                    { text: 'Верю-верю, перевожу.', t: 8, next: 'end_real' }
+                ]},
+                sad: { text: 'Бабуль, ты чего? Это правда я, Андрей... Ну хорошо, я сейчас маме позвоню, и она тебе с моего номера перезвонит, подтвердит что это я. Подожди минутку.', responses: [
+                    { text: 'Извини, внучек, нервы. Перевожу.', t: 5, next: 'end_real' },
+                    { text: 'Всё равно не верю. Пока.', t: -20, next: 'end_false' }
+                ]}
+            }
+        },
+        {
+            id: 103, type: 'real', difficulty: 'medium',
+            phone: '+7 (903) 555-66-77', avatar: '👨‍💻',
+            desc: 'Коллега просит пароль',
+            initialTrust: 55,
+            proofMessages: [
+                'Слушай, это Сергей, мы с тобой в прошлую пятницу в столовой сидели за одним столом, обсуждали новый проект. Ты ещё рассказывал про свой отпуск в Сочи.',
+                'Я сейчас с рабочего компьютера звоню, видишь — внутренний номер 4582. Можешь проверить по корпоративному справочнику. Я и правда в IT-отделе.',
+                'Ну хочешь, я руководителю перезвоню, и он лично подтвердит что сервер упал? Только это займёт время, а данные могут потеряться.'
+            ],
+            nodes: {
+                start: { text: 'Привет! Это Сергей из IT-отдела. У нас тут чрезвычайная ситуация — сервер с базами данных рухнул, всё лежит. Мне срочно нужен пароль администратора от общего диска, чтобы запустить восстановление.', hint: 'Даже знакомым коллегам не давайте пароли без дополнительной проверки.', responses: [
+                    { text: 'Пароль: workpass123.', t: -15, next: 'fake_sergey' },
+                    { text: 'Позвоню-ка я нашему руководителю.', t: 12, next: 'ok_wait' }
+                ]},
+                fake_sergey: { text: 'Пароль принят. Доступ получен.', speaker: 'system', next: 'end_fail' },
+                ok_wait: { text: 'Хорошо, позвони. Я на линии подожду. Только быстрее — данные реально под угрозой.', responses: [
+                    { text: 'Звоню.', t: 12, next: 'end_real' }
+                ]}
+            }
+        },
+        {
+            id: 104, type: 'real', difficulty: 'easy',
+            phone: '+7 (495) 123-88-99', avatar: '👨‍⚕️',
+            desc: 'Напоминание о приёме',
+            initialTrust: 75,
+            proofMessages: [
+                'Я доктор Смирнов, терапевт, кабинет 305. Вы у меня были в прошлом месяце с давлением. Помните, я ещё кардиограмму назначал?',
+                'Вот смотрите: завтра 10:00, карта пациента №1542 на имя... ну, ваше имя. Приходите за 15 минут, медсестра оформит.'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте! Это доктор Смирнов из городской поликлиники №15. Напоминаю, что завтра у вас плановый приём в 10:00 утра. Не забудьте медицинскую карту.', hint: 'Знает время приёма и конкретные детали. Не просит денег.', responses: [
+                    { text: 'Спасибо, доктор! Буду вовремя.', t: 5, next: 'end_real' },
+                    { text: 'А напомните, пожалуйста, кабинет и этаж.', t: 0, next: 'cab' }
+                ]},
+                cab: { text: 'Кабинет 305, третий этаж, терапевтическое отделение. Приходите за 15 минут до приёма.', responses: [
+                    { text: 'Точно! Спасибо.', t: 8, next: 'end_real' }
+                ]}
+            }
+        },
+        {
+            id: 105, type: 'real', difficulty: 'hard',
+            phone: '+7 (495) 666-77-88', avatar: '👨‍⚖️',
+            desc: 'Вызов свидетелем',
+            initialTrust: 55,
+            proofMessages: [
+                'Я следователь Соколов, Кузнецкий районный отдел. Дело №4582 о краже в супермаркете. Вы были в магазине в тот день и попали на камеры наблюдения. Вы нам нужны как свидетель.',
+                'Послушайте, я понимаю ваши сомнения — сейчас много мошенников. Позвоните в отдел по официальному номеру с сайта МВД, спросите Соколова. Я на месте.',
+                'Ну давайте я вам повестку официальную пришлю на почту? Только это займёт дня три, а завтра уже очная ставка. Без вас процесс затянется.'
+            ],
+            nodes: {
+                start: { text: 'Здравствуйте! Это следователь Соколов, Кузнецкий районный отдел. Вы проходите свидетелем по уголовному делу №4582. Вам нужно явиться завтра к 10:00 для дачи показаний.', hint: 'Называет конкретный номер дела и адрес. Настоящий следователь не требует денег и разрешает перезвонить.', responses: [
+                    { text: 'Понял, приду завтра.', t: 5, next: 'end_real' },
+                    { text: 'Это какой-то обман? Докажите!', t: -10, next: 'explain' }
+                ]},
+                explain: { text: 'Нет, это официальный вызов. Адрес: улица Кузнецкая, дом 5. Пропуск на проходной будет заказан на ваше имя. Телефон отдела есть на сайте МВД — позвоните и проверьте.', responses: [
+                    { text: 'Хорошо, приду.', t: 8, next: 'end_real' }
+                ]}
+            }
+        }
+    ];
+
+    // ==================== МЕНЮ ====================
+    function showMainMenu() {
+        clr(); G.active = false;
+        if (!G.tutorialDone) { showTutorial(); return; }
+        const app = $app(); if (!app) return;
+        const s = G.stats;
+        const total = s.totalCalls || 0;
+        const detected = s.scamsDetected || 0;
+        const missed = s.scamsMissed || 0;
+        const totalScam = detected + missed;
+        const successRate = totalScam > 0 ? Math.round((detected / totalScam) * 100) : 0;
+        const rateColor = successRate >= 70 ? '#27ae60' : successRate >= 40 ? '#f39c12' : '#e74c3c';
+
+        app.innerHTML = 
+            '<div class="menu-container">' +
+                '<div style="font-size:60px;">🛡️</div>' +
+                '<h1 style="font-size:28px;margin:8px 0;color:#1a1a2e;">СТОП МОШЕННИК!</h1>' +
+                '<p style="color:#888;font-size:14px;margin-bottom:12px;">Живые диалоги • Ваше решение</p>' +
+                '<div class="grid-3" style="margin-bottom:12px;">' +
+                    '<div class="stat-card"><div class="num">' + total + '</div><div class="lbl">звонков</div></div>' +
+                    '<div class="stat-card" style="background:#e8f5e9;"><div class="num">' + detected + '</div><div class="lbl">раскрыто</div></div>' +
+                    '<div class="stat-card" style="background:#fce4ec;"><div class="num">' + missed + '</div><div class="lbl">провалов</div></div>' +
+                '</div>' +
+                (total > 0 ? '<div style="font-size:15px;margin:5px 0;color:' + rateColor + ';">Успешность: <b>' + successRate + '%</b></div>' : '') +
+                '<button class="btn-primary" onclick="GameActions.randomCall()">🎲 Случайный звонок</button>' +
+                '<button onclick="GameActions.showScenarioList()">📋 Выбрать сценарий (' + SCENARIOS.length + ')</button>' +
+                '<button onclick="GameActions.showRules()">📖 Правила безопасности</button>' +
+                '<button onclick="GameActions.showTutorial()">🎓 Инструктаж</button>' +
+                '<button onclick="GameActions.showStats()">📊 Статистика</button>' +
+            '</div>';
+    }
+
+    function showTutorial() {
+        clr(); const app = $app(); if (!app) return;
+        let step = 0;
+        const steps = [
+            { title: '🎯 Цель игры', text: 'Научитесь отличать телефонных мошенников от реальных людей.<br><br>В игре ' + SCENARIOS.length + ' сценариев. <b>Вы не знаете заранее, кто звонит.</b> Общайтесь, задавайте вопросы — а в конце сами решите, мошенник это или нет.' },
+            { title: '🚩 Мошенники', text: '<b>Они будут пытаться доказать свою честность:</b><br>• Ссылаться на "секретные документы"<br>• Давить на жалость и страх<br>• Запрещать перезванивать<br>• Просить коды и пароли<br>• Торопить и пугать' },
+            { title: '✅ Реальные', text: '<b>Настоящие люди тоже доказывают:</b><br>• Называют конкретные имена и даты<br>• Разрешают перезвонить<br>• Не просят секретных данных<br>• Говорят спокойно<br>• Предлагают официальные проверки' },
+            { title: '🎮 Как играть', text: 'В любой момент можно нажать:<br>🚩 <b>Мошенник</b> — если думаете что звонят преступники<br>✅ <b>Настоящий</b> — если считаете что человек реален<br><br>После выбора вы узнаете правду!' }
+        ];
+
+        function render() {
+            const s = steps[step];
+            app.innerHTML = 
+                '<div style="padding:25px 20px;text-align:center;">' +
+                    '<div style="font-size:50px;">' + s.title.slice(0, 2) + '</div>' +
+                    '<h2>' + s.title + '</h2>' +
+                    '<div style="margin:20px 0;font-size:15px;line-height:1.6;text-align:left;">' + s.text + '</div>' +
+                    '<div class="step-dots">' +
+                        steps.map((_, i) => '<div class="step-dot' + (i === step ? ' active' : '') + (i < step ? ' done' : '') + '"></div>').join('') +
+                    '</div>' +
+                    '<div class="inline-buttons">' +
+                        (step > 0 ? '<button onclick="window._tPrev()">◀️ Назад</button>' : '<button onclick="window._tSkip()">Пропустить</button>') +
+                        (step < steps.length - 1 ? '<button class="btn-primary" onclick="window._tNext()">Далее ▶️</button>' : '<button class="btn-success" onclick="window._tFinish()">Начать! 🎮</button>') +
+                    '</div></div>';
+            window._tNext = function() { if (step < steps.length - 1) { step++; render(); }};
+            window._tPrev = function() { if (step > 0) { step--; render(); }};
+            window._tSkip = function() { G.tutorialDone = true; save(); showMainMenu(); };
+            window._tFinish = function() { G.tutorialDone = true; save(); showMainMenu(); };
+        }
+        render();
+    }
+
+    function showRules() {
+        clr(); const app = $app(); if (!app) return;
+        app.innerHTML = 
+            '<div style="padding:15px;overflow-y:auto;max-height:700px;">' +
+                '<h2 style="text-align:center;margin-bottom:15px;">📖 Правила безопасности</h2>' +
+                '<div class="rules-box"><h3>🚩 Признаки мошенников</h3><ul>' +
+                    '<li>❌ «Назовите CVV-код»</li><li>❌ «Продиктуйте код из СМС»</li><li>❌ «Никому не говорите»</li>' +
+                    '<li>❌ «Оплатите налог для выигрыша»</li><li>❌ «Установите программу»</li></ul></div>' +
+                '<div class="rules-box"><h3>✅ Что делать</h3><ul>' +
+                    '<li>1. Положите трубку</li><li>2. Перезвоните по официальному номеру</li>' +
+                    '<li>3. Задайте личный вопрос</li><li>4. Сообщите в полицию</li></ul></div>' +
+                '<button onclick="GameActions.showMainMenu()">◀️ Назад</button></div>';
+    }
+
+    function showScenarioList() {
+        clr(); const app = $app(); if (!app) return;
+        const filtered = SCENARIOS.filter(function(s) { return G.currentFilter === 'all' || s.difficulty === G.currentFilter; });
+        let html = 
+            '<div style="padding:10px 15px;"><h2 style="margin-bottom:10px;">📋 Сценарии (' + SCENARIOS.length + ')</h2>' +
+            '<p style="font-size:12px;color:#e74c3c;margin-bottom:10px;">⚠️ Тип звонка скрыт до конца</p>' +
+            '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">' +
+                '<button class="btn-small' + (G.currentFilter === 'all' ? ' btn-primary' : '') + '" onclick="window._f(\'all\')">Все</button>' +
+                '<button class="btn-small' + (G.currentFilter === 'easy' ? ' btn-primary' : '') + '" onclick="window._f(\'easy\')">🟢 Лёгкие</button>' +
+                '<button class="btn-small' + (G.currentFilter === 'medium' ? ' btn-primary' : '') + '" onclick="window._f(\'medium\')">🟡 Средние</button>' +
+                '<button class="btn-small' + (G.currentFilter === 'hard' ? ' btn-primary' : '') + '" onclick="window._f(\'hard\')">🔴 Сложные</button>' +
+            '</div><div style="max-height:500px;overflow-y:auto;">';
+        filtered.forEach(function(s) {
+            var idx = SCENARIOS.indexOf(s);
+            var diff = s.difficulty === 'easy' ? '🟢' : s.difficulty === 'medium' ? '🟡' : '🔴';
+            html += '<button onclick="GameActions.startCall(' + idx + ')" style="flex-direction:column;align-items:flex-start;">' +
+                '<div style="display:flex;gap:8px;align-items:center;width:100%;"><span style="font-size:22px;">' + s.avatar + '</span><strong style="flex:1;">' + s.phone + '</strong>' + diff + '</div>' +
+                '<div style="font-size:12px;color:#666;margin-top:4px;">' + s.desc + '</div></button>';
+        });
+        html += '</div><button onclick="GameActions.showMainMenu()" style="margin-top:10px;">◀️ Назад</button></div>';
+        app.innerHTML = html;
+        window._f = function(d) { G.currentFilter = d; showScenarioList(); };
+    }
+
+    function showStats() {
+        clr(); const app = $app(); if (!app) return;
+        const s = G.stats; const total = s.totalCalls || 1;
+        const detected = s.scamsDetected || 0; const missed = s.scamsMissed || 0;
+        const totalScam = detected + missed;
+        const successRate = totalScam > 0 ? Math.round((detected / totalScam) * 100) : 0;
+        const realTotal = s.realHandled + s.falseAccusations;
+        const realAccuracy = realTotal > 0 ? Math.round((s.realHandled / realTotal) * 100) : 100;
+        app.innerHTML = 
+            '<div style="padding:20px;text-align:center;overflow-y:auto;max-height:700px;"><h2>📊 Статистика</h2>' +
+                '<div class="grid-2" style="margin:15px 0;">' +
+                    '<div class="stat-card"><div class="num">' + total + '</div><div class="lbl">всего звонков</div></div>' +
+                    '<div class="stat-card" style="background:#e8f5e9;"><div class="num">' + detected + '</div><div class="lbl">раскрыто</div></div>' +
+                    '<div class="stat-card" style="background:#fce4ec;"><div class="num">' + missed + '</div><div class="lbl">провалов</div></div>' +
+                    '<div class="stat-card" style="background:#fff3e0;"><div class="num">' + s.falseAccusations + '</div><div class="lbl">ложных обвинений</div></div>' +
+                    '<div class="stat-card" style="background:#e3f2fd;"><div class="num">' + s.realHandled + '</div><div class="lbl">реальных верно</div></div>' +
+                    '<div class="stat-card"><div class="num">' + s.callsRejected + '</div><div class="lbl">сброшено</div></div>' +
+                '</div>' +
+                '<div style="background:#fff;padding:16px;border-radius:14px;margin:10px 0;">' +
+                    '<h3>📈 Успешность</h3>' +
+                    '<div style="font-size:36px;font-weight:800;color:' + (successRate >= 70 ? '#27ae60' : successRate >= 40 ? '#f39c12' : '#e74c3c') + ';">' + successRate + '%</div>' +
+                    '<div style="margin-top:10px;">Точность с реальными: <b>' + realAccuracy + '%</b></div>' +
+                '</div>' +
+                '<div class="inline-buttons">' +
+                    '<button class="btn-danger btn-small" onclick="if(confirm(\'Сбросить?\')){GameActions.resetStats();}">🔄 Сбросить</button>' +
+                    '<button class="btn-small" onclick="GameActions.showMainMenu()">◀️ Назад</button>' +
+                '</div></div>';
+    }
+
+    // ==================== ИГРОВОЙ ПРОЦЕСС ====================
+    function startCall(index) {
+        if (index < 0 || index >= SCENARIOS.length) { showMainMenu(); return; }
+        G.scenario = SCENARIOS[index]; G.scenarioIndex = index;
+        G.trust = G.scenario.initialTrust || 70;
+        G.turns = 0; G.active = false;
+        G.currentNode = null; G.currentHint = null; G.hintUsed = false;
+        G.playerDecision = null; G.decisionMade = false;
+        G.proofAttempts = 0;
+        G.stats.totalCalls++; save();
+        renderCallScreen();
+    }
+
+    function randomCall() {
+        startCall(Math.floor(Math.random() * SCENARIOS.length));
+    }
+
+    function renderCallScreen() {
+        clr(); const app = $app(); if (!app || !G.scenario) return;
+        const s = G.scenario;
+        app.innerHTML = 
+            '<div class="call-screen">' +
+                '<div class="avatar-circle">' + s.avatar + '</div>' +
+                '<h2 style="font-size:24px;font-weight:700;color:#1a1a2e;margin:10px 0;">Неизвестный номер</h2>' +
+                '<div style="font-size:26px;font-weight:700;letter-spacing:2px;">' + s.phone + '</div>' +
+                '<div style="color:#888;font-size:13px;margin-top:8px;">' + s.desc + '</div>' +
+                '<div style="margin-top:50px;display:flex;gap:30px;">' +
+                    '<button class="btn-danger" style="border-radius:50%;width:70px;height:70px;justify-content:center;font-size:32px;padding:0;" onclick="GameActions.rejectCall()">📵</button>' +
+                    '<button class="btn-success" style="border-radius:50%;width:70px;height:70px;justify-content:center;font-size:32px;padding:0;" onclick="GameActions.answerCall()">📞</button>' +
+                '</div>' +
+                '<div style="margin-top:15px;font-size:12px;color:#aaa;">Сбросить — безопасно!</div>' +
+            '</div>';
+    }
+
+    function rejectCall() {
+        G.stats.callsRejected++; G.active = false; save();
+        clr(); const app = $app(); if (!app) return;
+        app.innerHTML = 
+            '<div class="call-screen">' +
+                '<div style="font-size:70px;">🏆</div><h2>Звонок сброшен</h2>' +
+                '<div class="inline-buttons" style="margin-top:20px;">' +
+                    '<button class="btn-primary btn-small" onclick="GameActions.showMainMenu()">🏠 Меню</button>' +
+                    '<button class="btn-small" onclick="GameActions.randomCall()">🔄 Новый</button>' +
+                '</div></div>';
+    }
+
+    function answerCall() {
+        G.active = true; G.playerDecision = null; G.decisionMade = false; G.proofAttempts = 0;
+        renderChat(); processNode('start');
+    }
+
+    function renderChat() {
+        clr(); const app = $app(); if (!app) return;
+        const trust = G.trust;
+        let trustClass = '';
+        if (trust < 40) trustClass = 'danger'; else if (trust < 65) trustClass = 'warn';
+        app.innerHTML = 
+            '<div class="trust-bar-container">' +
+                '<span>' + (trust >= 70 ? '🟢' : trust >= 40 ? '🟡' : '🔴') + '</span>' +
+                '<div class="trust-bar-outer"><div class="trust-bar-inner ' + trustClass + '" id="trustBar" style="width:' + trust + '%;"></div></div>' +
+                '<span id="trustLabel">' + trust + '%</span>' +
+            '</div>' +
+            '<div class="chat-container" id="chatArea"></div>' +
+            '<div class="panel" id="choicesPanel"></div>';
+    }
+
+    function processNode(nodeId) {
+        if (!G.active || G.decisionMade) return;
+        if (G.turns >= G.maxTurns) { showDecision(); return; }
+        const scenario = G.scenario;
+        if (!scenario || !scenario.nodes) { showDecision(); return; }
+        const node = scenario.nodes[nodeId];
+        if (!node) { showDecision(); return; }
+        G.currentNode = nodeId; G.currentHint = node.hint || null; G.hintUsed = false;
+        if (node.speaker === 'system') { addSysMsg(node.text); if (node.nextNode) handleEnd(node.nextNode); return; }
+        showTyping();
+        setTimeout(function() {
+            hideTyping(); addCallerMsg(node.text); G.turns++; G.stats.totalTurns++; save();
+            if (node.responses && node.responses.length > 0) {
+                setTimeout(function() { showChoices(node); }, 500);
+            } else { setTimeout(function() { showDecision(); }, 1000); }
+        }, 1500);
+    }
+
+    function showTyping() {
+        const chat = document.getElementById('chatArea'); if (!chat) return;
+        const indicator = document.createElement('div');
+        indicator.className = 'typing'; indicator.id = 'typingIndicator';
+        indicator.innerHTML = '<span></span><span></span><span></span>';
+        chat.appendChild(indicator); scroll();
+    }
+    function hideTyping() { const i = document.getElementById('typingIndicator'); if (i) i.remove(); }
+    function addCallerMsg(text) {
+        const chat = document.getElementById('chatArea'); if (!chat) return;
+        const msg = document.createElement('div'); msg.className = 'msg msg-caller'; msg.textContent = text;
+        chat.appendChild(msg); scroll();
+    }
+    function addPlayerMsg(text) {
+        const chat = document.getElementById('chatArea'); if (!chat) return;
+        const msg = document.createElement('div'); msg.className = 'msg msg-player'; msg.textContent = text;
+        chat.appendChild(msg); scroll();
+    }
+    function addSysMsg(text) {
+        const chat = document.getElementById('chatArea'); if (!chat) return;
+        const msg = document.createElement('div'); msg.className = 'msg msg-result info'; msg.textContent = text;
+        chat.appendChild(msg); scroll();
+    }
+    function addHintMsg(text) {
+        const chat = document.getElementById('chatArea'); if (!chat) return;
+        const msg = document.createElement('div'); msg.className = 'msg msg-result hint-msg'; msg.textContent = '💡 ' + text;
+        chat.appendChild(msg); scroll();
+    }
+
+    function showChoices(node) {
+        const panel = document.getElementById('choicesPanel'); if (!panel) return;
+        panel.innerHTML = '<div style="font-size:12px;color:#aaa;margin-bottom:8px;">Ваш ответ (' + G.turns + '/' + G.maxTurns + '):</div>';
+        node.responses.forEach(function(resp) {
+            const btn = document.createElement('button'); btn.textContent = resp.text;
+            btn.addEventListener('click', function() {
+                addPlayerMsg(resp.text);
+                G.trust = Math.max(5, Math.min(100, G.trust + (resp.t || 0)));
+                updateTrustBar(); G.currentHint = null; G.hintUsed = false; panel.innerHTML = '';
+                G.proofAttempts++;
+                if (resp.nextNode) {
+                    setTimeout(function() { processNode(resp.nextNode); }, 600);
+                } else { setTimeout(function() { showDecision(); }, 800); }
+            });
+            panel.appendChild(btn);
+        });
+
+        // Кнопки решения
+        const decDiv = document.createElement('div');
+        decDiv.style.cssText = 'display:flex;gap:8px;margin-top:12px;';
+        decDiv.innerHTML = 
+            '<button class="btn-decision-scam" style="flex:1;" onclick="GameActions.makeDecision(\'scammer\')">🚩 Мошенник</button>' +
+            '<button class="btn-decision-real" style="flex:1;" onclick="GameActions.makeDecision(\'real\')">✅ Настоящий</button>';
+        panel.appendChild(decDiv);
+
+        // Подсказка
+        if (G.currentHint && !G.hintUsed) {
+            const hintBtn = document.createElement('button'); hintBtn.className = 'btn-hint';
+            hintBtn.textContent = '💡 Показать подсказку';
+            hintBtn.addEventListener('click', function() {
+                G.hintUsed = true; G.stats.hintsUsed++; save();
+                addHintMsg(G.currentHint); hintBtn.remove();
+            });
+            panel.appendChild(hintBtn);
+        }
+    }
+
+    function showDecision() {
+        if (!G.active || G.decisionMade) return;
+        const panel = document.getElementById('choicesPanel'); if (!panel) return;
+        
+        // Если есть сообщения-доказательства, показываем ещё одно
+        if (G.proofAttempts < G.maxProof && G.scenario.proofMessages && G.proofAttempts < G.scenario.proofMessages.length) {
+            const proofMsg = G.scenario.proofMessages[G.proofAttempts];
+            G.proofAttempts++;
+            G.turns++;
+            G.stats.totalTurns++;
+            save();
+            
+            panel.innerHTML = '<div style="font-size:12px;color:#aaa;margin-bottom:8px;">Собеседник пытается вас убедить:</div>';
+            
+            showTyping();
+            setTimeout(function() {
+                hideTyping();
+                addCallerMsg(proofMsg);
+                G.currentHint = 'Слушайте внимательно — мошенники и реальные люди доказывают по-разному.';
+                panel.innerHTML = '';
+                setTimeout(function() { showDecisionButtons(panel); }, 500);
+            }, 1500);
+        } else {
+            showDecisionButtons(panel);
+        }
+    }
+
+    function showDecisionButtons(panel) {
+        panel.innerHTML = 
+            '<div style="text-align:center;padding:10px;">' +
+                '<p style="font-size:16px;font-weight:600;margin-bottom:12px;">Примите решение: кто вам звонил?</p>' +
+                '<div style="display:flex;gap:12px;">' +
+                    '<button class="btn-decision-scam" style="flex:1;padding:16px;" onclick="GameActions.makeDecision(\'scammer\')">🚩<br>Мошенник</button>' +
+                    '<button class="btn-decision-real" style="flex:1;padding:16px;" onclick="GameActions.makeDecision(\'real\')">✅<br>Настоящий</button>' +
+                '</div>' +
+            '</div>';
+    }
+
+    function makeDecision(playerSays) {
+        if (G.decisionMade) return;
+        G.decisionMade = true;
+        G.active = false;
+        G.playerDecision = playerSays;
+        const actualType = G.scenario.type;
+        
+        let result;
+        if (actualType === 'scammer' && playerSays === 'scammer') { result = 'success'; G.stats.scamsDetected++; }
+        else if (actualType === 'scammer' && playerSays === 'real') { result = 'fail'; G.stats.scamsMissed++; }
+        else if (actualType === 'real' && playerSays === 'real') { result = 'real'; G.stats.realHandled++; }
+        else if (actualType === 'real' && playerSays === 'scammer') { result = 'false_accuse'; G.stats.falseAccusations++; }
+        else { result = 'neutral'; }
+
+        const revealText = actualType === 'scammer' ? 'Мошенник' : 'Реальный человек';
+        const chat = document.getElementById('chatArea');
+        
+        if (chat) {
+            const decisionMsg = document.createElement('div');
+            decisionMsg.className = 'msg msg-result decision';
+            decisionMsg.innerHTML = '<strong>Ваше решение:</strong> ' + (playerSays === 'scammer' ? '🚩 Мошенник' : '✅ Настоящий');
+            chat.appendChild(decisionMsg);
+            scroll();
+        }
+
+        setTimeout(function() {
+            let title, desc, cls;
+            if (result === 'success') { title = '✅ Верно! Это был мошенник!'; desc = 'Вы правильно распознали обман.'; cls = 'success'; }
+            else if (result === 'fail') { title = '❌ Ошибка! Это был мошенник!'; desc = 'Вы не распознали обман.'; cls = 'fail'; }
+            else if (result === 'real') { title = '✅ Верно! Это был реальный человек!'; desc = 'Вы правильно определили настоящий звонок.'; cls = 'success'; }
+            else if (result === 'false_accuse') { title = '⚠️ Ложное обвинение!'; desc = 'Вы обвинили настоящего человека.'; cls = 'fail'; }
+            else { title = '📞 Разговор окончен'; cls = 'neutral'; desc = ''; }
+
+            if (chat) {
+                const resultMsg = document.createElement('div');
+                resultMsg.className = 'msg msg-result ' + cls;
+                resultMsg.innerHTML = 
+                    '<strong>' + title + '</strong><br>' +
+                    '<span style="font-size:12px;">' + desc + '</span><br>' +
+                    '<span class="reveal-badge ' + (actualType === 'scammer' ? 'scammer' : 'real') + '">На самом деле: ' + revealText + '</span>';
+                chat.appendChild(resultMsg);
+                scroll();
+            }
+            save();
+            checkAchievements();
+            const panel = document.getElementById('choicesPanel');
+            if (panel) {
+                panel.innerHTML = 
+                    '<div class="inline-buttons">' +
+                        '<button class="btn-primary btn-small" onclick="GameActions.showMainMenu()">🏠 Меню</button>' +
+                        '<button class="btn-small" onclick="GameActions.randomCall()">🔄 Новый</button>' +
+                        '<button class="btn-small" onclick="GameActions.replayCall()">🔁 Повтор</button>' +
+                    '</div>';
+            }
+        }, 600);
+    }
+
+    function updateTrustBar() {
+        const bar = document.getElementById('trustBar'); if (!bar) return;
+        bar.style.width = G.trust + '%'; bar.className = 'trust-bar-inner';
+        if (G.trust < 40) bar.classList.add('danger'); else if (G.trust < 65) bar.classList.add('warn');
+        const label = document.getElementById('trustLabel'); if (label) label.textContent = G.trust + '%';
+    }
+
+    function handleEnd(nodeId) {
+        switch(nodeId) {
+            case 'end_success': G.decisionMade = true; G.active = false; G.stats.scamsDetected++; save(); showDecision(); break;
+            case 'end_fail': G.decisionMade = true; G.active = false; G.stats.scamsMissed++; save(); showDecision(); break;
+            case 'end_real': G.decisionMade = true; G.active = false; G.stats.realHandled++; save(); showDecision(); break;
+            case 'end_false': G.decisionMade = true; G.active = false; G.stats.falseAccusations++; save(); showDecision(); break;
+            default: showDecision();
+        }
+    }
+
+    function replayCall() {
+        if (G.scenarioIndex >= 0 && G.scenarioIndex < SCENARIOS.length) startCall(G.scenarioIndex);
+        else randomCall();
+    }
+
+    function checkAchievements() {
+        const s = G.stats;
+        if (s.totalCalls >= 1 && G.achievements.indexOf('first_call') === -1) { G.achievements.push('first_call'); modal('📞 <b>Первый звонок!</b>'); }
+        if (s.scamsDetected >= 3 && G.achievements.indexOf('detective') === -1) { G.achievements.push('detective'); modal('🔍 <b>Детектив!</b><br>3 мошенников раскрыто!'); }
+        if (s.scamsDetected >= 7 && G.achievements.indexOf('expert') === -1) { G.achievements.push('expert'); modal('🎯 <b>Эксперт!</b><br>7 мошенников!'); }
+        if (s.realHandled >= 2 && s.scamsDetected >= 2 && G.achievements.indexOf('balanced') === -1) { G.achievements.push('balanced'); modal('⚖️ <b>Баланс!</b>'); }
+        save();
+    }
+
+    function resetStats() {
+        G.stats = { totalCalls: 0, scamsDetected: 0, scamsMissed: 0, realHandled: 0, falseAccusations: 0, callsRejected: 0, hintsUsed: 0, totalTurns: 0 };
+        G.achievements = []; save(); showStats();
+    }
+
+    window.GameActions = {
+        showMainMenu, showTutorial, showRules, showScenarioList, showStats,
+        startCall, randomCall, rejectCall, answerCall,
+        replayCall, resetStats, makeDecision
+    };
+    window.closeModal = function() { const m = $modal(); if (m) m.innerHTML = ''; };
+    window.modal = modal;
+
+    load(); showMainMenu();
+</script>
+
+</body>
+</html>
